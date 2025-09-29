@@ -139,11 +139,11 @@ All colors MUST be HSL.
   }
 
   .btn-primary {
-    @apply bg-primary hover:bg-primary-hover text-primary-foreground transition-all duration-300;
+    @apply bg-primary hover:bg-primary-hover text-primary-foreground transition-all duration-300 shadow-sm;
   }
 
   .btn-secondary {
-    @apply bg-secondary hover:bg-secondary-hover text-secondary-foreground transition-all duration-300;
+    @apply bg-secondary hover:bg-secondary-hover text-secondary-foreground transition-all duration-300 shadow-sm;
   }
 
   .input-elegant {
@@ -151,14 +151,32 @@ All colors MUST be HSL.
   }
 
   .badge-success {
-    @apply bg-success/10 text-success border border-success/20;
+    @apply bg-success/10 text-success border border-success/20 font-medium;
   }
 
   .badge-warning {
-    @apply bg-warning/10 text-warning border border-warning/20;
+    @apply bg-warning/10 text-warning border border-warning/20 font-medium;
   }
 
   .badge-info {
-    @apply bg-primary/10 text-primary border border-primary/20;
+    @apply bg-primary/10 text-primary border border-primary/20 font-medium;
   }
+}
+
+/* Utility: Gradient backgrounds */
+.bg-gradient-primary {
+  background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary-hover)) 100%);
+}
+
+.bg-gradient-secondary {
+  background: linear-gradient(135deg, hsl(var(--secondary)) 0%, hsl(var(--secondary-hover)) 100%);
+}
+
+.bg-gradient-elegant {
+  background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--secondary)) 100%);
+}
+
+/* Utility: Shadows */
+.shadow-glow {
+  box-shadow: 0 0 30px -5px hsl(var(--primary) / 0.3);
 }

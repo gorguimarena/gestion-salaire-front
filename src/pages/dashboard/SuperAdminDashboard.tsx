@@ -2,46 +2,46 @@ import { motion } from 'framer-motion';
 import { Building2, Users, DollarSign, TrendingUp } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-
-const stats = [
-  {
-    title: 'Entreprises',
-    value: '12',
-    change: '+2 ce mois',
-    icon: Building2,
-    color: 'text-primary',
-  },
-  {
-    title: 'Employés Total',
-    value: '456',
-    change: '+18 ce mois',
-    icon: Users,
-    color: 'text-secondary',
-  },
-  {
-    title: 'Payruns Actifs',
-    value: '8',
-    change: '3 en attente',
-    icon: DollarSign,
-    color: 'text-success',
-  },
-  {
-    title: 'Revenus',
-    value: '€125k',
-    change: '+12% vs mois dernier',
-    icon: TrendingUp,
-    color: 'text-warning',
-  },
-];
-
-const recentCompanies = [
-  { id: 1, name: 'TechCorp SA', employees: 45, status: 'active' },
-  { id: 2, name: 'Green Energy Ltd', employees: 32, status: 'active' },
-  { id: 3, name: 'Retail Plus', employees: 78, status: 'pending' },
-  { id: 4, name: 'Finance Pro', employees: 24, status: 'active' },
-];
+import { mockCompanies } from '@/mocks/companies';
+import { mockEmployees } from '@/mocks/employees';
+import { mockPayRuns } from '@/mocks/payruns';
 
 export default function SuperAdminDashboard() {
+  const totalEmployees = mockEmployees.length;
+  const activeEmployees = mockEmployees.filter(e => e.active).length;
+  const activePayRuns = mockPayRuns.filter(pr => pr.status === 'APPROVED').length;
+
+  const stats = [
+    {
+      title: 'Entreprises',
+      value: mockCompanies.length.toString(),
+      change: `${mockCompanies.filter(c => c.active).length} actives`,
+      icon: Building2,
+      color: 'text-primary',
+    },
+    {
+      title: 'Employés Total',
+      value: totalEmployees.toString(),
+      change: `${activeEmployees} actifs`,
+      icon: Users,
+      color: 'text-secondary',
+    },
+    {
+      title: 'Payruns Actifs',
+      value: activePayRuns.toString(),
+      change: `${mockPayRuns.length} total`,
+      icon: DollarSign,
+      color: 'text-success',
+    },
+    {
+      title: 'Entreprises Actives',
+      value: '100%',
+      change: 'Toutes opérationnelles',
+      icon: TrendingUp,
+      color: 'text-warning',
+    },
+  ];
+
   return (
     <div className="space-y-8">
       <div>
@@ -79,14 +79,14 @@ export default function SuperAdminDashboard() {
         })}
       </div>
 
-      {/* Recent Companies */}
+      {/* Companies List */}
       <Card className="card-glass">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Entreprises Récentes</CardTitle>
+              <CardTitle>Entreprises</CardTitle>
               <CardDescription>
-                Dernières entreprises enregistrées
+                Liste de toutes les entreprises enregistrées
               </CardDescription>
             </div>
             <Button className="btn-primary">
@@ -97,36 +97,47 @@ export default function SuperAdminDashboard() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {recentCompanies.map((company, index) => (
-              <motion.div
-                key={company.id}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.1 }}
-                className="flex items-center justify-between rounded-lg border border-border p-4 transition-all hover:border-primary/50 hover:shadow-md"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-primary">
-                    <Building2 className="h-6 w-6 text-white" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold">{company.name}</h3>
-                    <p className="text-sm text-muted-foreground">
-                      {company.employees} employés
-                    </p>
-                  </div>
-                </div>
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-medium ${
-                    company.status === 'active'
-                      ? 'badge-success'
-                      : 'badge-warning'
-                  }`}
+            {mockCompanies.map((company, index) => {
+              const companyEmployees = mockEmployees.filter(
+                e => e.companyId === company.id
+              );
+              const activeCount = companyEmployees.filter(e => e.active).length;
+
+              return (
+                <motion.div
+                  key={company.id}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.1 }}
+                  className="flex items-center justify-between rounded-lg border border-border p-4 transition-all hover:border-primary/50 hover:shadow-md"
                 >
-                  {company.status === 'active' ? 'Active' : 'En attente'}
-                </span>
-              </motion.div>
-            ))}
+                  <div className="flex items-center gap-4">
+                    <div 
+                      className="flex h-12 w-12 items-center justify-center rounded-lg text-white font-bold"
+                      style={{
+                        background: `linear-gradient(135deg, ${company.primaryColor}, ${company.secondaryColor})`
+                      }}
+                    >
+                      {company.name.charAt(0)}
+                    </div>
+                    <div>
+                      <h3 className="font-semibold">{company.name}</h3>
+                      <p className="text-sm text-muted-foreground">
+                        {company.address} • {activeCount}/{companyEmployees.length} employés actifs
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="badge-success rounded-full px-3 py-1 text-xs">
+                      Active
+                    </span>
+                    <Button size="sm" variant="outline">
+                      Détails
+                    </Button>
+                  </div>
+                </motion.div>
+              );
+            })}
           </div>
         </CardContent>
       </Card>

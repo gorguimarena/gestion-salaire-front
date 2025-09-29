@@ -1,12 +1,12 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-export type UserRole = 'super_admin' | 'admin' | 'cashier';
+export type UserRole = 'SUPER_ADMIN' | 'ADMIN' | 'CASHIER';
 
-interface User {
+export interface User {
   id: string;
   email: string;
-  name: string;
+  fullName: string;
   role: UserRole;
   companyId?: string;
 }

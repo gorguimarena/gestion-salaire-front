@@ -20,8 +20,8 @@ const DashboardRedirect = () => {
   
   if (!user) return <Navigate to="/login" replace />;
   
-  if (user.role === 'super_admin') return <Navigate to="/dashboard/super" replace />;
-  if (user.role === 'admin') return <Navigate to="/dashboard/admin" replace />;
+  if (user.role === 'SUPER_ADMIN') return <Navigate to="/dashboard/super" replace />;
+  if (user.role === 'ADMIN') return <Navigate to="/dashboard/admin" replace />;
   return <Navigate to="/dashboard/cashier" replace />;
 };
 
@@ -49,7 +49,7 @@ const App = () => (
             <Route
               path="super"
               element={
-                <PrivateRoute allowedRoles={['super_admin']}>
+                <PrivateRoute allowedRoles={['SUPER_ADMIN']}>
                   <SuperAdminDashboard />
                 </PrivateRoute>
               }
@@ -57,7 +57,7 @@ const App = () => (
             <Route
               path="admin"
               element={
-                <PrivateRoute allowedRoles={['admin']}>
+                <PrivateRoute allowedRoles={['ADMIN']}>
                   <AdminDashboard />
                 </PrivateRoute>
               }
@@ -65,7 +65,7 @@ const App = () => (
             <Route
               path="cashier"
               element={
-                <PrivateRoute allowedRoles={['cashier']}>
+                <PrivateRoute allowedRoles={['CASHIER']}>
                   <CashierDashboard />
                 </PrivateRoute>
               }

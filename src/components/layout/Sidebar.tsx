@@ -28,37 +28,37 @@ const navItems: NavItem[] = [
     label: 'Dashboard',
     href: '/dashboard',
     icon: LayoutDashboard,
-    roles: ['super_admin', 'admin', 'cashier'],
+    roles: ['SUPER_ADMIN', 'ADMIN', 'CASHIER'],
   },
   {
     label: 'Entreprises',
     href: '/companies',
     icon: Building2,
-    roles: ['super_admin'],
+    roles: ['SUPER_ADMIN'],
   },
   {
     label: 'Employés',
     href: '/employees',
     icon: Users,
-    roles: ['super_admin', 'admin'],
+    roles: ['SUPER_ADMIN', 'ADMIN'],
   },
   {
     label: 'Payruns',
     href: '/payruns',
     icon: DollarSign,
-    roles: ['admin', 'cashier'],
+    roles: ['ADMIN', 'CASHIER'],
   },
   {
     label: 'Bulletins de paie',
     href: '/payslips',
     icon: FileText,
-    roles: ['admin', 'cashier'],
+    roles: ['ADMIN', 'CASHIER'],
   },
   {
     label: 'Paramètres',
     href: '/settings',
     icon: Settings,
-    roles: ['super_admin', 'admin'],
+    roles: ['SUPER_ADMIN', 'ADMIN'],
   },
 ];
 
@@ -158,17 +158,17 @@ export const Sidebar = () => {
               <div className="border-t border-sidebar-border p-4">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-elegant text-white">
-                    {user.name.charAt(0).toUpperCase()}
+                    {user.fullName.charAt(0).toUpperCase()}
                   </div>
                   {isOpen && (
                     <div className="flex-1 overflow-hidden">
                       <p className="truncate text-sm font-medium text-sidebar-foreground">
-                        {user.name}
+                        {user.fullName}
                       </p>
                       <p className="truncate text-xs text-sidebar-foreground/60">
-                        {user.role === 'super_admin' && 'Super Admin'}
-                        {user.role === 'admin' && 'Administrateur'}
-                        {user.role === 'cashier' && 'Caissier'}
+                        {user.role === 'SUPER_ADMIN' && 'Super Admin'}
+                        {user.role === 'ADMIN' && 'Administrateur'}
+                        {user.role === 'CASHIER' && 'Caissier'}
                       </p>
                     </div>
                   )}

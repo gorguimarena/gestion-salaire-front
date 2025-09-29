@@ -2,52 +2,98 @@ import { motion } from 'framer-motion';
 import { Users, DollarSign, FileText, TrendingUp } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-
-const stats = [
-  {
-    title: 'Employés Actifs',
-    value: '45',
-    change: '+3 ce mois',
-    icon: Users,
-    color: 'text-primary',
-  },
-  {
-    title: 'Masse Salariale',
-    value: '€42.5k',
-    change: 'Ce mois',
-    icon: DollarSign,
-    color: 'text-success',
-  },
-  {
-    title: 'Bulletins à valider',
-    value: '12',
-    change: '8 en cours',
-    icon: FileText,
-    color: 'text-warning',
-  },
-  {
-    title: 'Taux de traitement',
-    value: '92%',
-    change: '+5% vs mois dernier',
-    icon: TrendingUp,
-    color: 'text-secondary',
-  },
-];
-
-const recentPayslips = [
-  { id: 1, employee: 'Jean Dupont', amount: '€2,450', status: 'approved' },
-  { id: 2, employee: 'Marie Martin', amount: '€2,800', status: 'pending' },
-  { id: 3, employee: 'Pierre Dubois', amount: '€2,350', status: 'draft' },
-  { id: 4, employee: 'Sophie Bernard', amount: '€3,100', status: 'approved' },
-];
+import { useAuthStore } from '@/store/authStore';
+import { useCompanyStore } from '@/store/companyStore';
+import { mockEmployees } from '@/mocks/employees';
+import { mockPayslips, mockPayRuns } from '@/mocks/payruns';
 
 export default function AdminDashboard() {
+  const { user } = useAuthStore();
+  const { selectedCompany } = useCompanyStore();
+  
+  const companyId = user?.companyId || selectedCompany?.id;
+  
+  const employees = mockEmployees.filter(e => e.companyId === companyId);
+  const activeEmployees = employees.filter(e => e.active);
+  const payslips = mockPayslips.filter(ps => ps.companyId === companyId);
+  const payruns = mockPayRuns.filter(pr => pr.companyId === companyId);
+  
+  const pendingPayslips = payslips.filter(ps => ps.status === 'PENDING' || ps.status === 'DRAFT');
+  
+  const totalSalary = payslips
+    .filter(ps => ps.status === 'APPROVED' || ps.status === 'PAID')
+    .reduce((sum, ps) => sum + ps.netPay, 0);
+
+  const currency = selectedCompany?.currency || 'FCFA';
+  
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('fr-FR', {
+      style: 'decimal',
+      minimumFractionDigits: 0,
+    }).format(amount);
+  };
+
+  const stats = [
+    {
+      title: 'Employés Actifs',
+      value: activeEmployees.length.toString(),
+      change: `${employees.length - activeEmployees.length} inactifs`,
+      icon: Users,
+      color: 'text-primary',
+    },
+    {
+      title: 'Masse Salariale',
+      value: `${formatCurrency(totalSalary)} ${currency}`,
+      change: `${payruns.length} payruns`,
+      icon: DollarSign,
+      color: 'text-success',
+    },
+    {
+      title: 'Bulletins à valider',
+      value: pendingPayslips.length.toString(),
+      change: `${payslips.length} total`,
+      icon: FileText,
+      color: 'text-warning',
+    },
+    {
+      title: 'Taux de traitement',
+      value: payslips.length > 0 ? `${Math.round((payslips.filter(ps => ps.status === 'PAID').length / payslips.length) * 100)}%` : '0%',
+      change: 'Bulletins payés',
+      icon: TrendingUp,
+      color: 'text-secondary',
+    },
+  ];
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case 'APPROVED':
+      case 'PAID':
+        return 'badge-success';
+      case 'PENDING':
+      case 'PARTIAL':
+        return 'badge-warning';
+      default:
+        return 'badge-info';
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case 'APPROVED': return 'Approuvé';
+      case 'PAID': return 'Payé';
+      case 'PENDING': return 'En attente';
+      case 'PARTIAL': return 'Partiel';
+      case 'DRAFT': return 'Brouillon';
+      default: return status;
+    }
+  };
+
   return (
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-bold">Dashboard Administrateur</h1>
         <p className="text-muted-foreground">
-          Gestion des employés et bulletins de paie
+          {selectedCompany?.name || 'Gestion des employés et bulletins de paie'}
         </p>
       </div>
 
@@ -95,6 +141,53 @@ export default function AdminDashboard() {
         </Button>
       </div>
 
+      {/* Recent Employees */}
+      <Card className="card-glass">
+        <CardHeader>
+          <CardTitle>Employés</CardTitle>
+          <CardDescription>
+            Liste des employés de l'entreprise
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {employees.slice(0, 5).map((employee, index) => (
+              <motion.div
+                key={employee.id}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.1 }}
+                className="flex items-center justify-between rounded-lg border border-border p-4 transition-all hover:border-primary/50 hover:shadow-md"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-elegant text-white font-semibold">
+                    {employee.fullName.charAt(0)}
+                  </div>
+                  <div>
+                    <h3 className="font-semibold">{employee.fullName}</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {employee.position} • {employee.contractType}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <p className="text-sm font-medium">
+                    {formatCurrency(employee.salaryOrRate)} {currency}
+                  </p>
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs ${
+                      employee.active ? 'badge-success' : 'badge-warning'
+                    }`}
+                  >
+                    {employee.active ? 'Actif' : 'Inactif'}
+                  </span>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Recent Payslips */}
       <Card className="card-glass">
         <CardHeader>
@@ -105,40 +198,35 @@ export default function AdminDashboard() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {recentPayslips.map((payslip, index) => (
-              <motion.div
-                key={payslip.id}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.1 }}
-                className="flex items-center justify-between rounded-lg border border-border p-4 transition-all hover:border-primary/50 hover:shadow-md"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-elegant text-white font-semibold">
-                    {payslip.employee.charAt(0)}
-                  </div>
-                  <div>
-                    <h3 className="font-semibold">{payslip.employee}</h3>
-                    <p className="text-sm text-muted-foreground">
-                      {payslip.amount}
-                    </p>
-                  </div>
-                </div>
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-medium ${
-                    payslip.status === 'approved'
-                      ? 'badge-success'
-                      : payslip.status === 'pending'
-                      ? 'badge-warning'
-                      : 'badge-info'
-                  }`}
+            {payslips.slice(0, 5).map((payslip, index) => {
+              const employee = employees.find(e => e.id === payslip.employeeId);
+              if (!employee) return null;
+
+              return (
+                <motion.div
+                  key={payslip.id}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.1 }}
+                  className="flex items-center justify-between rounded-lg border border-border p-4 transition-all hover:border-primary/50 hover:shadow-md"
                 >
-                  {payslip.status === 'approved' && 'Approuvé'}
-                  {payslip.status === 'pending' && 'En attente'}
-                  {payslip.status === 'draft' && 'Brouillon'}
-                </span>
-              </motion.div>
-            ))}
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-elegant text-white font-semibold">
+                      {employee.fullName.charAt(0)}
+                    </div>
+                    <div>
+                      <h3 className="font-semibold">{employee.fullName}</h3>
+                      <p className="text-sm text-muted-foreground">
+                        Net: {formatCurrency(payslip.netPay)} {currency}
+                      </p>
+                    </div>
+                  </div>
+                  <span className={`rounded-full px-3 py-1 text-xs ${getStatusBadge(payslip.status)}`}>
+                    {getStatusLabel(payslip.status)}
+                  </span>
+                </motion.div>
+              );
+            })}
           </div>
         </CardContent>
       </Card>

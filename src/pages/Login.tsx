@@ -37,34 +37,52 @@ export default function Login() {
     setIsLoading(true);
     
     try {
-      // Simulation de l'appel API
-      // TODO: Remplacer par l'appel API réel avec axiosClient
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      // Simulate API call with mock data
+      const { mockUsers } = await import('@/mocks/users');
+      const { mockCompanies } = await import('@/mocks/companies');
+      const { useCompanyStore } = await import('@/store/companyStore');
+      
+      await new Promise((resolve) => setTimeout(resolve, 800));
 
-      // Mock user based on email
-      const mockUser = {
-        id: '1',
-        email: data.email,
-        name: data.email.split('@')[0],
-        role: data.email.includes('super') ? 'super_admin' as const : 
-              data.email.includes('admin') ? 'admin' as const : 
-              'cashier' as const,
-        companyId: data.email.includes('super') ? undefined : 'company-1',
+      // Find user in mock data
+      const foundUser = mockUsers.find(
+        u => u.email === data.email && u.password === data.password
+      );
+
+      if (!foundUser) {
+        throw new Error('Invalid credentials');
+      }
+
+      // Map to auth user format
+      const authUser = {
+        id: foundUser.id,
+        email: foundUser.email,
+        fullName: foundUser.fullName,
+        role: foundUser.role,
+        companyId: foundUser.companyId,
       };
 
       const mockToken = 'mock-jwt-token-' + Date.now();
+      
+      // Set company if user has one
+      if (authUser.companyId) {
+        const company = mockCompanies.find(c => c.id === authUser.companyId);
+        if (company) {
+          useCompanyStore.getState().setSelectedCompany(company);
+        }
+      }
 
-      login(mockUser, mockToken);
+      login(authUser, mockToken);
 
       toast({
         title: 'Connexion réussie',
-        description: `Bienvenue ${mockUser.name}!`,
+        description: `Bienvenue ${authUser.fullName}!`,
       });
 
-      // Redirection selon le rôle
-      if (mockUser.role === 'super_admin') {
+      // Redirect based on role
+      if (authUser.role === 'SUPER_ADMIN') {
         navigate('/dashboard/super');
-      } else if (mockUser.role === 'admin') {
+      } else if (authUser.role === 'ADMIN') {
         navigate('/dashboard/admin');
       } else {
         navigate('/dashboard/cashier');
@@ -156,9 +174,9 @@ export default function Login() {
 
             <div className="mt-6 space-y-2 rounded-lg bg-muted/50 p-4 text-xs text-muted-foreground">
               <p className="font-semibold">Comptes de test:</p>
-              <p>Super Admin: super@test.com / password</p>
-              <p>Admin: admin@test.com / password</p>
-              <p>Caissier: cashier@test.com / password</p>
+              <p>Super Admin: super@system.com / 123456</p>
+              <p>Admin Ent. A: admin@entreprise-a.com / 123456</p>
+              <p>Caissier Ent. A: cashier@entreprise-a.com / 123456</p>
             </div>
           </CardContent>
         </Card>
